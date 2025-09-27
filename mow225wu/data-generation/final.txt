@@ -1,0 +1,639 @@
+CREATE SEQUENCE prop_id_seq START WITH 1 INCREMENT BY 1;
+
+CREATE TABLE property (
+    prop_name varchar(30),
+    address VARCHAR(30),
+    prop_id NUMBER DEFAULT prop_id_seq.NEXTVAL,
+    PRIMARY KEY (prop_id)
+);
+
+CREATE SEQUENCE apt_id_seq START WITH 1 INCREMENT BY 1;
+
+create table apartment
+(prop_id number,
+apt_name varchar(20),
+apt_id NUMBER DEFAULT apt_id_seq.NEXTVAL,
+monthly_rent numeric(8,2) check(monthly_rent>0),
+security_deposit numeric(8,2) check(security_deposit>0),
+a_size numeric(8,2) check(a_size>0),
+num_bedroom number(2) check(num_bedroom >= 0),
+num_bathroom number(2) check(num_bathroom >= 0),
+status number(1) check(status in (0, 1)),
+primary key (apt_id),
+foreign key (prop_id) references property
+);
+
+CREATE SEQUENCE amen_id_seq START WITH 1 INCREMENT BY 1;
+
+create table amenity
+(amen_name varchar(40),
+amen_id NUMBER DEFAULT amen_id_seq.NEXTVAL,
+monthly_charge numeric(8,2) check(monthly_charge>=0),
+amen_type varchar(20) CHECK (amen_type IN ('private', 'public')),
+prop_id number,
+primary key (amen_id),
+foreign key (prop_id) references property
+
+);
+
+create table has_amenity
+(
+a_id number,
+b_id number,
+primary key (a_id,b_id),
+foreign key (a_id) references amenity (amen_id),
+foreign key (b_id) references apartment
+
+);
+
+CREATE SEQUENCE pro_tenant_id_seq START WITH 1 INCREMENT BY 1;
+
+create table prospective_tenant
+(pro_tenant_id number DEFAULT pro_tenant_id_seq.NEXTVAL,
+pro_name varchar(30),
+contact_info varchar(30),
+primary key (pro_tenant_id)
+);
+
+CREATE SEQUENCE lease_id_seq START WITH 1 INCREMENT BY 1;
+create table lease
+(lease_id number DEFAULT lease_id_seq.NEXTVAL,
+charge numeric(8,2),
+lease_start_date Date,
+lease_end_date Date,
+apt_id varchar(20),
+primary key (lease_id),
+foreign key (apt_id ) references apartment
+);
+
+CREATE SEQUENCE tenant_id_seq START WITH 1 INCREMENT BY 1;
+create table tenant
+(tenant_id number DEFAULT tenant_id_seq.NEXTVAL,
+ten_name varchar(30),
+pro_tenant_id number,
+lease_id number,
+primary key (tenant_id),
+foreign key (pro_tenant_id) references prospective_tenant,
+foreign key (lease_id ) references lease
+);
+
+
+CREATE SEQUENCE pet_id_seq START WITH 1 INCREMENT BY 1;
+create table pet
+(pet_id number DEFAULT pet_id_seq.NEXTVAL,
+p_type varchar(30),
+tenant_id number,
+primary key (pet_id),
+foreign key(tenant_id) references tenant
+
+);
+
+CREATE SEQUENCE pay_id_seq START WITH 1 INCREMENT BY 1;
+create table payment
+(pay_date DATE,
+pay_id NUMBER DEFAULT pay_id_seq.NEXTVAL,
+pay_amount numeric(8,2) ,
+pay_method varchar(30) CHECK (pay_method IN ('credit card', 'debit card','cryptocurrency')),
+lease_id number,
+primary key (pay_id),
+foreign key (lease_id) references lease
+
+);
+
+
+
+INSERT INTO property (prop_name, address, prop_id) VALUES
+    ('Maplewood Apartments', '123 Main St', 1);
+select * from property;
+
+INSERT INTO property (prop_name, address) VALUES ('Elm Gardens', '456 Elm St');
+INSERT INTO property (prop_name, address) VALUES ('Oak Ridge Estates', '789 Oak St');
+INSERT INTO property (prop_name, address) VALUES ('Pine Heights', '101 Pine St');
+INSERT INTO property (prop_name, address) VALUES ('Birchwood Residences', '222 Maple St');
+INSERT INTO property (prop_name, address) VALUES ('Cedar Springs Condos', '333 Cedar St');
+INSERT INTO property (prop_name, address) VALUES ('Willow Terrace', '444 Birch St');
+INSERT INTO property (prop_name, address) VALUES ('Maple Grove Apartments', '555 Maple St');
+INSERT INTO property (prop_name, address) VALUES ('Sycamore Suites', '666 Sycamore St');
+INSERT INTO property (prop_name, address) VALUES ('Chestnut Manor', '777 Chestnut St');
+INSERT INTO property (prop_name, address) VALUES ('Acorn Apartments', '888 Acorn St');
+INSERT INTO property (prop_name, address) VALUES ('Bamboo Heights', '999 Bamboo St');
+INSERT INTO property (prop_name, address) VALUES ('Rosewood Residences', '111 Rosewood St');
+INSERT INTO property (prop_name, address) VALUES ('Magnolia Meadows', '222 Magnolia St');
+INSERT INTO property (prop_name, address) VALUES ('Lavender Lane Apartments', '333 Lavender St');
+INSERT INTO property (prop_name, address) VALUES ('Palm Grove Condos', '444 Palm St');
+INSERT INTO property (prop_name, address) VALUES ('Cherry Blossom Gardens', '555 Cherry St');
+INSERT INTO property (prop_name, address) VALUES ('Holly Haven', '666 Holly St');
+INSERT INTO property (prop_name, address) VALUES ('Juniper Junction', '777 Juniper St');
+INSERT INTO property (prop_name, address) VALUES ('Tulip Terrace', '888 Tulip St');
+INSERT INTO property (prop_name, address) VALUES ('Sunflower Suites', '999 Sunflower St');
+INSERT INTO property (prop_name, address) VALUES ('Daisy Drive Apartments', '111 Daisy St');
+INSERT INTO property (prop_name, address) VALUES ('Cactus Court', '222 Cactus St');
+INSERT INTO property (prop_name, address) VALUES ('Lilac Lane Residences', '333 Lilac St');
+INSERT INTO property (prop_name, address) VALUES ('Poplar Place Condos', '444 Poplar St');
+INSERT INTO property (prop_name, address) VALUES ('Ivy Isle', '555 Ivy St');
+INSERT INTO property (prop_name, address) VALUES ('Azure Apartments', '777 Sky St');
+INSERT INTO property (prop_name, address) VALUES ('Meadow Manor', '888 Meadow St');
+
+INSERT ALL
+    INTO apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (1, 'Apartment 101',  1200.00, 1000.00, 850.00, 2, 2, 1)
+    INTO apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (2, 'Unit A', 800.00, 600.00, 600.00, 1, 1, 1)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (3, 'Bayside Suites', 1800.00, 1500.00, 1200.00, 3, 2, 0)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (1, 'Apartment 102', 1100.00, 900.00, 750.00, 1, 1, 1)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (3, 'Harbor View', 2200.00, 1800.00, 1600.00, 2, 2, 0)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (2, 'Unit B', 850.00, 650.00, 620.00, 1, 1, 0)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (1, 'Apartment 103', 1250.00, 1050.00, 900.00, 2, 1, 1)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (4, 'Cozy Studio',  750.00, 500.00, 500.00, 0, 1, 1)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (5, 'Spacious Loft',  1600.00, 1200.00, 1100.00, 1, 2, 0)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (6, 'Luxury Penthouse',  2500.00, 2000.00, 1800.00, 3, 2, 1)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (4, 'Studio Apartment',  700.00, 450.00, 480.00, 0, 1, 1)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (2, 'Garden Unit',  950.00, 800.00, 700.00, 1, 1, 0)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (5, 'Lakeview Condo',  1900.00, 1500.00, 1400.00, 2, 2, 1)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (3, 'Seaside Villa',  2700.00, 2200.00, 2000.00, 3, 3, 0)
+    INTO apartment (prop_id, apt_name,  monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) VALUES (7, 'Mountain Retreat',  1100.00, 900.00, 800.00, 2, 1, 1)
+SELECT * FROM DUAL;
+select * from apartment;
+
+INSERT ALL
+    INTO amenity (amen_name, amen_id, monthly_charge, amen_type, prop_id) VALUES ('Swimming Pool', 1, 0.00, 'public', 1)
+    INTO amenity (amen_name, amen_id, monthly_charge, amen_type, prop_id) VALUES ('Fitness Center', 2, 0.00, 'public', 2)
+    INTO amenity (amen_name, amen_id, monthly_charge, amen_type, prop_id) VALUES ('Playground', 3, 0.00, 'public', 3)
+    INTO amenity (amen_name, amen_id, monthly_charge, amen_type, prop_id) VALUES ('Garden', 4, 10.00, 'private', NULL)
+    INTO amenity (amen_name, amen_id, monthly_charge, amen_type, prop_id) VALUES ('Clubhouse', 5, 0.00, 'public', 5)
+    INTO amenity (amen_name, amen_id, monthly_charge, amen_type, prop_id) VALUES ('Sauna', 6, 15.00, 'private', NULL)
+    INTO amenity (amen_name, amen_id, monthly_charge, amen_type, prop_id) VALUES ('Tennis Court', 7, 0.00, 'public', 7)
+SELECT * FROM DUAL;
+
+select * from amenity;
+
+INSERT ALL
+    INTO has_amenity (a_id, b_id) VALUES ('4', '1')
+    INTO has_amenity (a_id, b_id) VALUES ('6', '2')
+    INTO has_amenity (a_id, b_id) VALUES ('4', '3')
+    INTO has_amenity (a_id, b_id) VALUES ('6', '4')
+    INTO has_amenity (a_id, b_id) VALUES ('4', '5')
+    INTO has_amenity (a_id, b_id) VALUES ('6', '6')
+    INTO has_amenity (a_id, b_id) VALUES ('4', '7')
+    INTO has_amenity (a_id, b_id) VALUES ('6', '8')
+    INTO has_amenity (a_id, b_id) VALUES ('4', '9')
+    INTO has_amenity (a_id, b_id) VALUES ('6', '10')
+    INTO has_amenity (a_id, b_id) VALUES ('4', '11')
+    INTO has_amenity (a_id, b_id) VALUES ('6', '12')
+    INTO has_amenity (a_id, b_id) VALUES ('4', '13')
+    INTO has_amenity (a_id, b_id) VALUES ('6', '14')
+    INTO has_amenity (a_id, b_id) VALUES ('4', '15')
+SELECT * FROM DUAL;
+
+
+INSERT ALL
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (1, 'John Doe', '555-123-4567')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (2, 'Jane Smith', '555-987-6543')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (3, 'Bob Johnson', '555-555-5555')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (4, 'Alice Brown', '555-111-2222')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (5, 'David Wilson', '555-888-9999')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (6, 'Sarah Adams', '555-777-3333')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (7, 'Michael Clark', '555-444-6666')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (8, 'Linda Miller', '555-222-1111')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (9, 'Robert Taylor', '555-999-7777')
+    INTO prospective_tenant (pro_tenant_id, pro_name, contact_info) VALUES (10, 'Jennifer Brown', '555-333-8888')
+SELECT * FROM DUAL;
+
+Select * from prospective_tenant;
+
+ALTER TABLE lease
+MODIFY lease_end_date DATE;
+
+INSERT ALL
+    INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (1200.00, TO_DATE('2023-01-15', 'YYYY-MM-DD'), TO_DATE('2023-12-31', 'YYYY-MM-DD'), 1)
+    INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (800.00, TO_DATE('2023-02-01', 'YYYY-MM-DD'), TO_DATE('2023-12-31', 'YYYY-MM-DD'), 2)
+    INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (1800.00, TO_DATE('2023-03-15', 'YYYY-MM-DD'), TO_DATE('2024-03-14', 'YYYY-MM-DD'), 3)
+    INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (1100.00, TO_DATE('2023-04-01', 'YYYY-MM-DD'), TO_DATE('2023-12-31', 'YYYY-MM-DD'), 4)
+    INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (2200.00, TO_DATE('2023-05-15', 'YYYY-MM-DD'), TO_DATE('2024-05-14', 'YYYY-MM-DD'), 5)
+SELECT * FROM DUAL;
+
+select * from lease;
+
+INSERT ALL
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (1, 'John Doe', 1, 1)
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (2, 'Jane Smith', 2, 1)
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (3, 'Bob Johnson', 3, 2)
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (4, 'Alice Brown', 4, 3)
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (5, 'David Wilson', 5, 3)
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (6, 'Sarah Adams', 6, 3)
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (7, 'Michael Clark', 7, 4)
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (8, 'Linda Miller', 8, 5)
+    INTO tenant (tenant_id, ten_name, pro_tenant_id, lease_id) VALUES (9, 'Robert Taylor', 9, 5)
+SELECT * FROM DUAL;
+
+select * from tenant;
+
+INSERT ALL
+    INTO pet (pet_id, p_type, tenant_id) VALUES (1, 'Dog', 3)
+    INTO pet (pet_id, p_type, tenant_id) VALUES (2, 'Cat', 5)
+    INTO pet (pet_id, p_type, tenant_id) VALUES (3, 'Fish', 6)
+    INTO pet (pet_id, p_type, tenant_id) VALUES (4, 'Bird', 8)
+    INTO pet (pet_id, p_type, tenant_id) VALUES (5, 'Hamster', 9)
+SELECT * FROM DUAL;
+
+select * from pet;
+
+
+
+/////////////////////////////////////////
+insert into property (prop_name, address) values ('Northfield', '34 School Court');
+insert into property (prop_name, address) values ('Butternut', '64 Granby Circle');
+insert into property (prop_name, address) values ('Merchant', '15 Browning Road');
+insert into property (prop_name, address) values ('Dawn', '4 Lakewood Center');
+insert into property (prop_name, address) values ('Ohio', '18890 Maple Center');
+insert into property (prop_name, address) values ('Porter', '4 Anderson Way');
+insert into property (prop_name, address) values ('Reindahl', '4 Tennessee Court');
+insert into property (prop_name, address) values ('Oriole', '1909 Armistice Way');
+insert into property (prop_name, address) values ('Dorton', '96 Fisk Street');
+insert into property (prop_name, address) values ('Northwestern', '4134 4th Crossing');
+insert into property (prop_name, address) values ('Steensland', '46 Portage Point');
+insert into property (prop_name, address) values ('Colorado', '664 Morningstar Way');
+insert into property (prop_name, address) values ('Dayton', '63 Twin Pines Parkway');
+insert into property (prop_name, address) values ('Carpenter', '00 Maple Wood Terrace');
+insert into property (prop_name, address) values ('Delladonna', '6 Huxley Pass');
+insert into property (prop_name, address) values ('Hermina', '0332 Browning Way');
+insert into property (prop_name, address) values ('Northview', '301 Lillian Parkway');
+insert into property (prop_name, address) values ('Hoard', '81973 Rusk Hill');
+insert into property (prop_name, address) values ('Lyons', '3621 Hovde Road');
+insert into property (prop_name, address) values ('Stone Corner', '963 Texas Terrace');
+insert into property (prop_name, address) values ('Meadow Vale', '91 Tomscot Court');
+insert into property (prop_name, address) values ('Arizona', '11580 Bay Hill');
+insert into property (prop_name, address) values ('Bartelt', '879 Michigan Point');
+insert into property (prop_name, address) values ('John Wall', '8840 Eagle Crest Trail');
+insert into property (prop_name, address) values ('Red Cloud', '86 Johnson Court');
+insert into property (prop_name, address) values ('Summerview', '22 Canary Junction');
+insert into property (prop_name, address) values ('Swallow', '55638 Almo Alley');
+insert into property (prop_name, address) values ('Roth', '4518 Randy Drive');
+insert into property (prop_name, address) values ('Talisman', '9 Lyons Lane');
+insert into property (prop_name, address) values ('Schlimgen', '0 Algoma Plaza');
+insert into property (prop_name, address) values ('Monument', '50 Wayridge Court');
+insert into property (prop_name, address) values ('Gale', '5 Steensland Street');
+insert into property (prop_name, address) values ('Mccormick', '8 American Ash Avenue');
+insert into property (prop_name, address) values ('Cherokee', '6226 Harper Center');
+insert into property (prop_name, address) values ('Fisk', '9169 Prairie Rose Trail');
+insert into property (prop_name, address) values ('Schurz', '59627 Gale Road');
+insert into property (prop_name, address) values ('Dapin', '87 Morrow Court');
+insert into property (prop_name, address) values ('Caliangt', '03331 Pankratz Parkway');
+insert into property (prop_name, address) values ('Rowland', '4 Lyons Terrace');
+insert into property (prop_name, address) values ('Daystar', '81 Sachtjen Terrace');
+insert into property (prop_name, address) values ('Stuart', '77857 Green Hill');
+insert into property (prop_name, address) values ('Glendale', '0715 5th Hill');
+insert into property (prop_name, address) values ('Clove', '11290 Twin Pines Road');
+insert into property (prop_name, address) values ('Merrick', '5 Mesta Place');
+insert into property (prop_name, address) values ('Acker', '7 Continental Lane');
+insert into property (prop_name, address) values ('Dahle', '89627 Commercial Parkway');
+insert into property (prop_name, address) values ('Hoepker', '37 Algoma Court');
+insert into property (prop_name, address) values ('Cody', '4 Waubesa Point');
+insert into property (prop_name, address) values ('Straubel', '16 Green Ridge Way');
+insert into property (prop_name, address) values ('Monterey', '76687 Bluestem Junction');
+
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (9, 'The Oasis Apartments', 1560, 132, 1583, 3, 1, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (15, 'Willow Creek Residences', 1468, 234, 1052, 1, 2, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (17, 'Pinnacle Heights', 3765, 115, 2482, 5, 3, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (3, 'Maple Grove Estates', 3700, 123, 1831, 1, 2, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (22, 'Serenity Meadows', 1994, 144, 2889, 4, 2, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (9, 'Sunset Ridge Apartments', 1222, 287, 2894, 3, 3, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (16, 'Lakeside Retreat', 3926, 184, 2212, 1, 3, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (3, 'Whispering Pines Homes', 1010, 259, 2815, 1, 1, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (27, 'Greenfield Village', 1686, 187, 2457, 5, 1, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (13, 'Harmony Haven Apartments', 2426, 390, 919, 1, 3, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (19, 'Tranquil Gardens', 3676, 216, 877, 3, 2, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (27, 'Cedar Ridge Residences', 2994, 366, 2056, 5, 1, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (10, 'Parkside Place', 3524, 184, 1115, 5, 1, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (29, 'Azure Skies Apartments', 3878, 356, 2964, 2, 2, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (10, 'Ivy League Homes', 2623, 389, 1728, 4, 2, 1);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (24, 'Redwood Ridge Estates', 2865, 251, 1330, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (22, 'Meadowbrook Meadows', 3970, 151, 2069, 5, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (29, 'Oakwood Overlook', 1671, 378, 890, 1, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (25, 'Crystal Lake Apartments', 2605, 365, 2189, 6, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (6, 'Grandview Gardens', 3710, 253, 1429, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (20, 'Summit View Residences', 1505, 177, 2485, 6, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (23, 'Rosewood Heights', 3867, 335, 2805, 2, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (4, 'Lakeshore Landing', 2009, 172, 1418, 1, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (9, 'Evergreen Enclave', 3782, 382, 1278, 5, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (25, 'Pinecrest Palms', 3067, 116, 1862, 2, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (17, 'Cascade Cove Apartments', 2741, 113, 1926, 3, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (29, 'Mountain View Manor', 1956, 380, 2105, 3, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (7, 'Spring Creek Residences', 2193, 285, 2999, 4, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (17, 'Coral Springs Apartments', 1336, 389, 1300, 5, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (25, 'Sycamore Square Homes', 974, 198, 2805, 2, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (20, 'Willowbrook Walk', 1334, 274, 2850, 2, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (28, 'Highland Hills Estates', 2534, 253, 1238, 1, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (15, 'Sunrise Springs', 1767, 180, 1406, 1, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (8, 'Riverside Retreat', 891, 101, 1803, 2, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (21, 'Silver Creek Apartments', 2985, 285, 2551, 5, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (4, 'Golden Gate Residences', 936, 398, 2584, 2, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (14, 'Valley View Villas', 2262, 304, 2331, 5, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (16, 'Autumn Ridge Homes', 2064, 277, 905, 6, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (13, 'Bluebird Bluffs', 1432, 314, 1839, 4, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (21, 'Cherry Blossom Apartments', 1749, 373, 2366, 2, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (7, 'Whisperwind Meadows', 3584, 396, 2652, 5, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (14, 'Emerald Enclave', 3683, 133, 2201, 3, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (8, 'Birchwood Bend Residences', 1009, 101, 1298, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (7, 'Summerhill Square', 1534, 218, 2037, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (14, 'Sunflower Springs', 1992, 347, 2079, 5, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (19, 'Maplewood Manor', 805, 198, 1838, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (26, 'Crystal Clear Apartments', 3259, 330, 2094, 1, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (5, 'Magnolia Mews', 3764, 105, 2632, 6, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (23, 'Stonegate Gardens', 2116, 343, 2922, 6, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (6, 'Serendipity Square Homes', 3592, 229, 1113, 6, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (14, 'Brookside Bliss', 3089, 315, 1176, 5, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (24, 'Sunrise Sanctuary', 2078, 385, 869, 5, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (10, 'Azure Heights Apartments', 2271, 216, 2884, 3, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (29, 'Red Rock Residences', 2993, 385, 2446, 5, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (3, 'Pinehurst Palisades', 2942, 226, 985, 5, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (19, 'Sunset Springs Homes', 3072, 253, 1572, 5, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (12, 'Velvet Valley Villas', 1040, 173, 2658, 4, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (6, 'Wintergreen Walk', 875, 341, 2162, 1, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (27, 'Ocean Breeze Apartments', 1779, 278, 2945, 1, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (29, 'Royal Oaks Residences', 3561, 192, 2152, 1, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (26, 'Sandstone Serenity', 1924, 317, 2305, 2, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (23, 'Crystal Cove Apartments', 3337, 248, 2115, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (21, 'Whispering Willows Homes', 1013, 320, 1012, 1, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (9, 'Meadow Mist Residences', 2109, 289, 2742, 3, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (22, 'Evergreen Estates', 1850, 323, 2460, 1, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (22, 'Lavender Lane Apartments', 3485, 221, 2370, 1, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (12, 'Wildflower Walk', 3233, 150, 2666, 6, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (4, 'Silver Springs Residences', 3427, 295, 1845, 5, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (20, 'Sunflower Square', 3066, 370, 2666, 4, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (21, 'Tranquility Towers', 3365, 234, 2282, 3, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (7, 'Cedar Creek Apartments', 3522, 116, 1990, 2, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (6, 'Pineview Pointe', 3772, 356, 2287, 5, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (14, 'Sapphire Shores', 1005, 183, 2803, 2, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (6, 'Mountain Mist Residences', 3085, 256, 2708, 6, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (24, 'Reflection Ridge Homes', 3094, 275, 2146, 2, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (9, 'Waterfront Wonders', 1598, 354, 1494, 4, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (6, 'Whispering Waters Apartments', 3752, 349, 2703, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (20, 'Azure Acres', 2707, 262, 2307, 4, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (12, 'Sunset Shores Homes', 2920, 361, 1880, 4, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (8, 'Birchwood Bluffs', 1746, 338, 2121, 2, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (6, 'Rosewood Residences', 2720, 219, 1531, 3, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (11, 'Lakeside Living Apartments', 3500, 132, 1421, 4, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (16, 'Oakwood Oasis', 1187, 367, 1187, 2, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (29, 'Serene Springs Homes', 2332, 126, 2920, 5, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (17, 'Coral Crest Apartments', 3857, 343, 1860, 4, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (20, 'Golden Grove Residences', 1722, 189, 1891, 3, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (9, 'Mapleview Manor', 1115, 337, 2175, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (5, 'Meadowland Meadows', 2887, 332, 1964, 5, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (3, 'Crystal Cascade Apartments', 1032, 334, 1860, 3, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (12, 'Whispering Winds Homes', 1890, 127, 2938, 2, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (15, 'Autumn Acres', 3078, 221, 2761, 6, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (29, 'Birchwood Breezeway', 2110, 112, 1797, 1, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (18, 'Coral Cove Apartments', 1809, 178, 2148, 6, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (20, 'Royal Residences', 1165, 192, 2784, 5, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (7, 'Springtime Square Homes', 1379, 146, 2119, 5, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (26, 'Cedar Creek Apartments', 3628, 127, 1849, 2, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (18, 'Willow Walk Residences', 2287, 125, 1441, 4, 3, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (3, 'Redwood Ridge Retreat', 1502, 309, 1328, 1, 2, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (13, 'Sunset Serenity Apartments', 1463, 261, 1012, 6, 1, 0);
+insert into apartment (prop_id, apt_name, monthly_rent, security_deposit, a_size, num_bedroom, num_bathroom, status) values (25, 'Tranquil Trails Homes', 1692, 190, 1103, 1, 1, 0);
+
+
+
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Private Movie Theater', 'private', 55.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Indoor Basketball Court', 'private', 45.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Climbing Wall', 'private', 40.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Recording Studio', 'private', 60.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Private Barbecue Area', 'private', 30.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Observatory', 'private', 75.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Art Studio', 'private', 50.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Bowling Alley', 'private', 65.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Private Observatory', 'private', 70.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Virtual Reality Room', 'private', 55.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Private Spa', 'private', 40.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Home Theater', 'private', 25.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Private Garden', 'private', 20.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Sauna Room', 'private', 35.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Wine Cellar', 'private', 45.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Private Office', 'private', 30.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Indoor Jacuzzi', 'private', 50.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Game Room', 'private', 40.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Private Library', 'private', 35.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Bowling Alley', 'private', 60.00, null);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Community Park', 'public', 0.00, 5);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Public Gym', 'public', 0.00, 12);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Playground', 'public', 0.00, 8);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Tennis Courts', 'public', 0.00, 15);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Swimming Pool', 'public', 0.00, 20);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Basketball Court', 'public', 0.00, 10);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Dog Park', 'public', 0.00, 25);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Fitness Trail', 'public', 0.00, 18);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('BBQ Area', 'public', 0.00, 7);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Community Center', 'public', 0.00, 22);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Volleyball Court', 'public', 0.00, 14);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Picnic Area', 'public', 0.00, 9);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Soccer Field', 'public', 0.00, 17);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Skate Park', 'public', 0.00, 13);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Garden Space', 'public', 0.00, 23);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Outdoor Theater', 'public', 0.00, 28);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Bike Trails', 'public', 0.00, 6);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Community Pool', 'public', 0.00, 19);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Public Library', 'public', 0.00, 24);
+INSERT INTO amenity (amen_name, amen_type, monthly_charge, prop_id) VALUES ('Artificial Lake', 'public', 0.00, 27);
+
+
+
+INSERT INTO has_amenity (a_id, b_id) VALUES (1, 5);
+INSERT INTO has_amenity (a_id, b_id) VALUES (2, 5);
+INSERT INTO has_amenity (a_id, b_id) VALUES (3, 4);
+INSERT INTO has_amenity (a_id, b_id) VALUES (4, 1);
+INSERT INTO has_amenity (a_id, b_id) VALUES (5, 7);
+INSERT INTO has_amenity (a_id, b_id) VALUES (6, 9);
+INSERT INTO has_amenity (a_id, b_id) VALUES (7, 11);
+INSERT INTO has_amenity (a_id, b_id) VALUES (8, 13);
+INSERT INTO has_amenity (a_id, b_id) VALUES (9, 9);
+INSERT INTO has_amenity (a_id, b_id) VALUES (10, 4);
+INSERT INTO has_amenity (a_id, b_id) VALUES (11, 15);
+INSERT INTO has_amenity (a_id, b_id) VALUES (12, 3);
+
+insert into prospective_tenant (pro_name, contact_info) values ('Marylou Wilbraham', '925-087-1257');
+insert into prospective_tenant (pro_name, contact_info) values ('Dene Brion', '349-662-2621');
+insert into prospective_tenant (pro_name, contact_info) values ('Juliet Pease', '581-381-8041');
+insert into prospective_tenant (pro_name, contact_info) values ('Birgitta Mouatt', '171-830-8874');
+insert into prospective_tenant (pro_name, contact_info) values ('Sharline Willicott', '731-496-3518');
+insert into prospective_tenant (pro_name, contact_info) values ('Becca Cathrae', '676-774-6789');
+insert into prospective_tenant (pro_name, contact_info) values ('Felita Faltin', '972-304-3223');
+insert into prospective_tenant (pro_name, contact_info) values ('Wallis Prantoni', '646-952-4277');
+insert into prospective_tenant (pro_name, contact_info) values ('Ellswerth Mebius', '920-894-9990');
+insert into prospective_tenant (pro_name, contact_info) values ('Woodrow Alliston', '622-238-1545');
+insert into prospective_tenant (pro_name, contact_info) values ('Roch Goldsmith', '731-984-2981');
+insert into prospective_tenant (pro_name, contact_info) values ('Filbert Bunclark', '897-436-9483');
+insert into prospective_tenant (pro_name, contact_info) values ('Bobbe Borsnall', '627-153-9948');
+insert into prospective_tenant (pro_name, contact_info) values ('Merell Ivchenko', '378-873-9127');
+insert into prospective_tenant (pro_name, contact_info) values ('Markos Philipeau', '416-692-7788');
+insert into prospective_tenant (pro_name, contact_info) values ('Linzy Riggott', '456-330-0314');
+insert into prospective_tenant (pro_name, contact_info) values ('Wildon Linbohm', '257-892-3713');
+insert into prospective_tenant (pro_name, contact_info) values ('Louisa Tansley', '420-219-4158');
+insert into prospective_tenant (pro_name, contact_info) values ('Mendie Greenstreet', '273-131-7690');
+insert into prospective_tenant (pro_name, contact_info) values ('Ora Diggin', '245-592-4649');
+insert into prospective_tenant (pro_name, contact_info) values ('Fletch Proback', '703-355-3337');
+insert into prospective_tenant (pro_name, contact_info) values ('Lacy Dunmore', '728-992-9864');
+insert into prospective_tenant (pro_name, contact_info) values ('Austin Rake', '409-619-5573');
+insert into prospective_tenant (pro_name, contact_info) values ('Gertrude Tuckwood', '318-359-5262');
+insert into prospective_tenant (pro_name, contact_info) values ('Carlotta Culbert', '823-461-9789');
+insert into prospective_tenant (pro_name, contact_info) values ('Terri-jo Coolbear', '241-806-6819');
+insert into prospective_tenant (pro_name, contact_info) values ('Cazzie Conrard', '440-605-6338');
+insert into prospective_tenant (pro_name, contact_info) values ('Creigh Halversen', '165-107-4665');
+insert into prospective_tenant (pro_name, contact_info) values ('Abigail Jouhandeau', '198-000-8524');
+insert into prospective_tenant (pro_name, contact_info) values ('Linus Mundow', '134-767-9948');
+insert into prospective_tenant (pro_name, contact_info) values ('Nedda Grayson', '780-031-3206');
+insert into prospective_tenant (pro_name, contact_info) values ('Lesli Stradling', '201-903-0100');
+insert into prospective_tenant (pro_name, contact_info) values ('Riley Hailwood', '269-819-8449');
+insert into prospective_tenant (pro_name, contact_info) values ('Florie Supple', '628-366-5442');
+insert into prospective_tenant (pro_name, contact_info) values ('Reidar Beany', '796-860-7716');
+insert into prospective_tenant (pro_name, contact_info) values ('Evangelina Sima', '986-657-5934');
+insert into prospective_tenant (pro_name, contact_info) values ('Arnoldo Stringman', '893-567-3174');
+insert into prospective_tenant (pro_name, contact_info) values ('Gage Rudsdale', '569-193-0386');
+insert into prospective_tenant (pro_name, contact_info) values ('Hollyanne Bailiss', '958-471-8723');
+insert into prospective_tenant (pro_name, contact_info) values ('Lurette Barttrum', '796-440-4893');
+insert into prospective_tenant (pro_name, contact_info) values ('Casper Rabbatts', '795-895-9965');
+insert into prospective_tenant (pro_name, contact_info) values ('Vernon McPhillimey', '305-422-5311');
+insert into prospective_tenant (pro_name, contact_info) values ('Carine Cowhig', '456-914-8577');
+insert into prospective_tenant (pro_name, contact_info) values ('Julius Checci', '612-660-1004');
+insert into prospective_tenant (pro_name, contact_info) values ('Stacee Kadwallider', '728-455-2533');
+insert into prospective_tenant (pro_name, contact_info) values ('Tate Kennefick', '262-797-9707');
+insert into prospective_tenant (pro_name, contact_info) values ('Eliot Pawlyn', '440-682-0554');
+insert into prospective_tenant (pro_name, contact_info) values ('Nathanael Worcs', '474-615-1403');
+insert into prospective_tenant (pro_name, contact_info) values ('Gilli Duthie', '323-242-3506');
+insert into prospective_tenant (pro_name, contact_info) values ('Ameline Scruton', '353-295-9096');
+insert into prospective_tenant (pro_name, contact_info) values ('Zelma Cominetti', '689-544-8595');
+insert into prospective_tenant (pro_name, contact_info) values ('Britt Clench', '216-510-2962');
+insert into prospective_tenant (pro_name, contact_info) values ('Filippo Williams', '873-895-4709');
+insert into prospective_tenant (pro_name, contact_info) values ('Robert Gerdes', '151-636-4365');
+insert into prospective_tenant (pro_name, contact_info) values ('Torie Odam', '444-200-0931');
+insert into prospective_tenant (pro_name, contact_info) values ('Sam Yude', '931-351-4123');
+insert into prospective_tenant (pro_name, contact_info) values ('Erika Desforges', '882-217-9035');
+insert into prospective_tenant (pro_name, contact_info) values ('Ruthie Tomsett', '873-096-7606');
+insert into prospective_tenant (pro_name, contact_info) values ('Teodorico Blagden', '352-593-7263');
+insert into prospective_tenant (pro_name, contact_info) values ('Buiron Vogeller', '120-736-1147');
+insert into prospective_tenant (pro_name, contact_info) values ('Querida Linsay', '902-857-7664');
+insert into prospective_tenant (pro_name, contact_info) values ('Meridith Tabram', '946-558-4853');
+insert into prospective_tenant (pro_name, contact_info) values ('Delly Tessyman', '152-194-9720');
+insert into prospective_tenant (pro_name, contact_info) values ('Odella Pietzker', '192-720-3370');
+insert into prospective_tenant (pro_name, contact_info) values ('Donn Willerstone', '566-264-1087');
+insert into prospective_tenant (pro_name, contact_info) values ('Perrine Cunniffe', '628-467-4365');
+insert into prospective_tenant (pro_name, contact_info) values ('Heindrick Agass', '373-793-4788');
+insert into prospective_tenant (pro_name, contact_info) values ('Timi Cornock', '562-278-4689');
+insert into prospective_tenant (pro_name, contact_info) values ('Merna Paolo', '526-128-7236');
+insert into prospective_tenant (pro_name, contact_info) values ('Carlo De Cristoforo', '578-420-0295');
+insert into prospective_tenant (pro_name, contact_info) values ('Dwayne Whapham', '310-736-8913');
+insert into prospective_tenant (pro_name, contact_info) values ('Demeter Fido', '252-161-9132');
+insert into prospective_tenant (pro_name, contact_info) values ('Tucker Wolledge', '159-247-0317');
+insert into prospective_tenant (pro_name, contact_info) values ('Thekla Ottery', '494-309-7803');
+insert into prospective_tenant (pro_name, contact_info) values ('Kelly Seviour', '556-713-5714');
+
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (1752, TO_DATE('2023-01-15', 'YYYY-MM-DD'), TO_DATE('2023-07-14', 'YYYY-MM-DD'), 1);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (1702, TO_DATE('2023-02-01', 'YYYY-MM-DD'), TO_DATE('2023-08-31', 'YYYY-MM-DD'), 2);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (3905, TO_DATE('2023-03-15', 'YYYY-MM-DD'), TO_DATE('2023-09-14', 'YYYY-MM-DD'), 3);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (3918, TO_DATE('2023-04-01', 'YYYY-MM-DD'), TO_DATE('2023-10-31', 'YYYY-MM-DD'), 4);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (2238, TO_DATE('2023-05-15', 'YYYY-MM-DD'), TO_DATE('2023-11-14', 'YYYY-MM-DD'), 5);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (1509, TO_DATE('2023-06-01', 'YYYY-MM-DD'), TO_DATE('2023-12-31', 'YYYY-MM-DD'), 6);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (4140, TO_DATE('2023-07-15', 'YYYY-MM-DD'), TO_DATE('2024-01-14', 'YYYY-MM-DD'), 7);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (1269, TO_DATE('2023-08-01', 'YYYY-MM-DD'), TO_DATE('2024-02-29', 'YYYY-MM-DD'), 8);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (2018, TO_DATE('2023-09-15', 'YYYY-MM-DD'), TO_DATE('2024-03-14', 'YYYY-MM-DD'), 9);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (2816, TO_DATE('2023-10-01', 'YYYY-MM-DD'), TO_DATE('2024-04-30', 'YYYY-MM-DD'), 10);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (3942, TO_DATE('2023-11-15', 'YYYY-MM-DD'), TO_DATE('2024-05-14', 'YYYY-MM-DD'), 11);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (3360, TO_DATE('2023-12-01', 'YYYY-MM-DD'), TO_DATE('2024-06-30', 'YYYY-MM-DD'), 12);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (3773, TO_DATE('2024-01-15', 'YYYY-MM-DD'), TO_DATE('2024-07-14', 'YYYY-MM-DD'), 13);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (4234, TO_DATE('2024-02-01', 'YYYY-MM-DD'), TO_DATE('2024-08-31', 'YYYY-MM-DD'), 14);
+INSERT INTO lease (charge, lease_start_date, lease_end_date, apt_id) VALUES (3052, TO_DATE('2024-03-15', 'YYYY-MM-DD'), TO_DATE('2024-09-14', 'YYYY-MM-DD'), 15);
+
+
+
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Marylou Wilbraham', 1, 1);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Dene Brion', 2, 2);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Juliet Pease', 3, 3);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Birgitta Mouatt', 4, 4);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Sharline Willicott', 5, 5);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Becca Cathrae', 6, 6);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Felita Faltin', 7, 7);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Wallis Prantoni', 8, 8);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Ellswerth Mebius', 9, 9);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Woodrow Alliston', 10, 10);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Roch Goldsmith', 11, 11);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Filbert Bunclark', 12, 12);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Bobbe Borsnall', 13, 13);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Merell Ivchenko', 14, 14);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Markos Philipeau', 15, 15);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Linzy Riggott', 16, 1);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Wildon Linbohm', 17, 2);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Louisa Tansley', 18, 3);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Mendie Greenstreet', 19, 4);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Ora Diggin', 20, 5);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Fletch Proback', 21, 6);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Lacy Dunmore', 22, 7);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Austin Rake', 23, 8);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Gertrude Tuckwood', 24, 9);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Carlotta Culbert', 25, 10);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Terri-jo Coolbear', 26, 11);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Cazzie Conrard', 27, 12);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Creigh Halversen', 28, 13);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Abigail Jouhandeau', 29, 14);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Linus Mundow', 30, 15);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Nedda Grayson', 31, 1);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Lesli Stradling', 32, 2);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Riley Hailwood', 33, 3);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Florie Supple', 34, 4);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Reidar Beany', 35, 5);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Evangelina Sima', 36, 6);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Arnoldo Stringman', 37, 7);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Gage Rudsdale', 38, 8);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Hollyanne Bailiss', 39, 9);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Lurette Barttrum', 40, 10);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Casper Rabbatts', 41, 11);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Vernon McPhillimey', 42, 12);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Carine Cowhig', 43, 13);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Julius Checci', 44, 14);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Stacee Kadwallider', 45, 15);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Tate Kennefick', 46, 1);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Eliot Pawlyn', 47, 2);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Nathanael Worcs', 48, 3);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Gilli Duthie', 49, 4);
+INSERT INTO tenant (ten_name, pro_tenant_id, lease_id) VALUES ('Ameline Scruton', 50, 5);
+
+
+INSERT INTO pet (p_type, tenant_id) VALUES ('Dog', 1);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Cat', 2);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Fish', 3);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Bird', 4);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Hamster', 5);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Rabbit', 6);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Guinea Pig', 7);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Snake', 8);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Turtle', 9);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Lizard', 10);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Ferret', 11);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Parrot', 12);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Chinchilla', 13);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Hedgehog', 14);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Gerbil', 15);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Tarantula', 16);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Iguana', 17);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Mouse', 18);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Frog', 19);
+INSERT INTO pet (p_type, tenant_id) VALUES ('Hermit Crab', 20);
+
+
+select * from apartment;
+
+update apartment set status = 0 where apt_id = 1;
+
+select * from lease;
+select * from payment;
+
+insert into payment (pay_date,pay_amount,pay_method,lease_id) values (TO_DATE('2023-03-04', 'YYYY-MM-DD'),1752,'credit card',1);
+
+Update lease set lease_end_date = TO_DATE('2024-09-15', 'YYYY-MM-DD') where lease_id = 15;
+
+select * from payment;
+
+select * from lease;
+
+insert into payment (pay_date,pay_amount,pay_method,lease_id) values (TO_DATE('2023-05-16', 'YYYY-MM-DD'),3905,'cryptocurrency',3);
+
+update lease set num_pay = 4 where lease_id = 3;
+
+delete from payment where pay_id = 31;

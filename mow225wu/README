@@ -1,0 +1,103 @@
+
+# Mo Wu CSE241 fianl project README file
+Here is the README file for my project.
+
+# Assumptions 
+    1. Every tenant can have only one lease during lease time. It means every tenant can only rent for one apartment during lease time. However, when their lease is ended, they can rent a new one.
+    2. All the public amenities will no have additional charge. It's all included in the rent. Private amenity will charge monthly.
+    3. All people should become prospective tennat before they rent an apartment.
+    4. Each lease will be generated with a 6 month lease period. 
+    5. When the Property Manager try to set end date for a lease, it will always extend the lease for 6 months. Only the lease with an end date later than today can be modified end date.
+    6. num_pay is used to record the num of payment made for a lease;
+    7, you can not add person to a lease which is already ended.
+    8, All the ids are auto generated and incremented.
+
+# Guideline
+    Before you run any functionalities, you should log in as Project Manager and run the [6] option, this option 
+    will check the lease_end_date for all the lease, if the end date is before today, it will release apartment 
+    related to the lease, and remove all tenants, pet, records of rented private amenity related to the ended lease as well;
+
+    # Property Manager
+
+    [1] Record visit data
+
+        This option is used for add prospective tenant. It will ask for name and contact info.
+
+    [2] Record lease data
+
+        This option is used for add new lease. You will choose an available apartment first. Then
+        it will ask you whether you need private amenity for your apartment. After that, you will 
+        need to enter the start date for the lease which should be later than today. The lease will
+        be generated with a 6 month lease period. 
+
+        You can try apartment id : 24, private amenity id : 14;
+
+    [3] Add person to a lease
+
+        This option is used to add a person to a lease.
+        You can try to use prospective tenant : 71, lease id : 7;
+
+    [4] Add pet to a tenant
+
+        This option is used to add a person to a tenant.
+        You cna try to use tenant id : 11, pet type : pig
+
+    [5] Set end date of a lease
+
+        This option is used to extend the end date of 
+        an unended lease by 6 month;
+        You can try lease id : 11
+
+    [7] Go back to the previous menu;
+
+
+    # Tenant
+
+    [1] Check payment status
+
+        This option is used to check payment status;
+        It will show the amount due depend on the status of lease;
+        Try lease id : 1, 4
+
+    [2] Make rental payment
+
+        This option is used to do the payment for a lease;
+        It will show the payment status first and then ask you 
+        for the payment method and card number;
+        Try lease id: 4
+        Card number should be fake.
+        After you make 2 payment for lease 4, I believe the message will change.
+
+        There are 4 situations :
+        1. "Your lease is completed. No Amount Due for your lease. You don't need to pay now." 
+        This is the message for the lease, that end date is before today and all the payment are done.
+
+        2. "Amount Due for lease " + lease_id +" is : 0. You don't need to pay now."
+        This is the message for the lease,that is not ended and the payment due date is after today
+        which means monthly rent is already paid for this month. For the next month the new payment message
+        will appear.
+
+        3. "Amount Due for lease " + lease_id +" is :  " + charge  "The rent is not over due"
+        This message indicate the amount you need to pay for this month and it's before due date
+
+        4. "Amount Due for lease " + lease_id +" is :  " + charge  "The rent is not over due"
+        This message indicate the amount you need to pay  and it's after due date. It apply 
+        for both ended or not ended lease.
+
+    [3] Update personal contact infomation
+
+        This option is used to update the contact information of a 
+        prospective tenant.
+        Try prospective tenant id: 65
+        The contact info is string, so it can be anything. Email or phone number.
+
+    # Company Manager
+    Options for this is easy to understand.
+
+    # Financial Manager
+    [1] you can try property id :3
+    
+
+    
+
+
